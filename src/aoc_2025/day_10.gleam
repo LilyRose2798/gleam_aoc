@@ -45,7 +45,11 @@ pub fn parse(input: String) -> List(Machine) {
   })
 }
 
-fn min_presses_pt_1(light_diagram: Int, buttons: List(Int), presses: Int) -> Int {
+fn min_presses_pt_1(
+  light_diagram: Int,
+  buttons: List(Int),
+  presses: Int,
+) -> Int {
   case
     list.combinations(buttons, presses)
     |> list.any(fn(buttons) {
@@ -112,32 +116,36 @@ pub fn min_presses_pt_2(
 pub fn pt_2(machines: List(Machine)) -> Int {
   list.map(machines, fn(m) {
     let #(joltage_drop_map, joltage_parity_map) =
-      list.range(0, int.bitwise_shift_left(1, list.length(m.buttons)) - 1)
-      |> list.fold(#(dict.new(), dict.new()), fn(acc, button_combination) {
-        let #(joltage_drop_map, joltage_parity_map) = acc
-        let joltage_drops =
-          list.index_map(m.joltages, fn(_, i) {
-            list.index_fold(m.buttons, 0, fn(acc, b, j) {
-              case
-                int.bitwise_shift_left(1, j)
-                |> int.bitwise_and(button_combination)
-                != 0
-                && list.contains(b, i)
-              {
-                True -> acc + 1
-                False -> acc
-              }
+      int.range(
+        0,
+        int.bitwise_shift_left(1, list.length(m.buttons)),
+        #(dict.new(), dict.new()),
+        fn(acc, button_combination) {
+          let #(joltage_drop_map, joltage_parity_map) = acc
+          let joltage_drops =
+            list.index_map(m.joltages, fn(_, i) {
+              list.index_fold(m.buttons, 0, fn(acc, b, j) {
+                case
+                  int.bitwise_shift_left(1, j)
+                  |> int.bitwise_and(button_combination)
+                  != 0
+                  && list.contains(b, i)
+                {
+                  True -> acc + 1
+                  False -> acc
+                }
+              })
             })
-          })
-        #(
-          dict.insert(joltage_drop_map, button_combination, joltage_drops),
-          dict.upsert(
-            joltage_parity_map,
-            list.fold(joltage_drops, 0, fn(acc, i) { 2 * acc + i % 2 }),
-            fn(bcs) { [button_combination, ..option.unwrap(bcs, [])] },
-          ),
-        )
-      })
+          #(
+            dict.insert(joltage_drop_map, button_combination, joltage_drops),
+            dict.upsert(
+              joltage_parity_map,
+              list.fold(joltage_drops, 0, fn(acc, i) { 2 * acc + i % 2 }),
+              fn(bcs) { [button_combination, ..option.unwrap(bcs, [])] },
+            ),
+          )
+        },
+      )
     let assert Ok(min) =
       min_presses_pt_2(m.joltages, joltage_drop_map, joltage_parity_map)
       as "No solution found for machine"

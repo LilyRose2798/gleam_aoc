@@ -2,6 +2,7 @@ import aoc/utils
 import gleam/bool
 import gleam/int
 import gleam/list
+import gleam/set
 import gleam/string
 
 pub type Tree {
@@ -59,21 +60,27 @@ fn do_repeat_int(base: Int, mul: Int, amount: Int, acc) -> Int {
 fn solve(tree: Tree, pt_1: Bool) -> Int {
   let max_id_len = max_id_length(tree)
   use <- bool.guard(max_id_len < 2, 0)
-  list.range(1, max_id_len / 2)
-  |> list.flat_map(fn(seq_len) {
+  int.range(1, max_id_len / 2 + 1, set.new(), fn(acc, seq_len) {
     let mul = utils.int_power(10, seq_len)
-    let range = list.range(mul / 10, mul - 1)
-    case pt_1 {
-      True -> [2]
-      False -> list.range(2, max_id_len / seq_len)
-    }
-    |> list.flat_map(fn(num_groups) {
-      list.map(range, repeat_int(_, mul, num_groups))
-    })
+    int.range(
+      2,
+      case pt_1 {
+        True -> 3
+        False -> max_id_len / seq_len + 1
+      },
+      acc,
+      fn(acc, num_groups) {
+        int.range(mul / 10, mul, acc, fn(acc, base) {
+          let n = repeat_int(base, mul, num_groups)
+          case in_tree(tree, n) {
+            True -> set.insert(acc, n)
+            False -> acc
+          }
+        })
+      },
+    )
   })
-  |> list.filter(in_tree(tree, _))
-  |> list.unique
-  |> int.sum
+  |> set.fold(0, fn(x, y) { x + y })
 }
 
 pub fn pt_1(tree: Tree) -> Int {
