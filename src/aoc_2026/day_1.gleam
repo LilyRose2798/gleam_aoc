@@ -5,11 +5,17 @@ import gleam/list
 import gleam/option
 import gleam/pair
 
-pub fn parse(input: String) -> List(Int) {
+pub type Input =
+  List(Int)
+
+pub type Output =
+  Int
+
+pub fn parse(input: String) -> Input {
   utils.parsed_lines(input, utils.unsafe_int_parse)
 }
 
-fn solve(input: List(Int), top: Bool) -> Int {
+fn solve(input: Input, top: Bool) -> Output {
   list.fold(input, dict.new(), fn(acc, x) {
     dict.upsert(acc, x, fn(n) { option.unwrap(n, 0) + 1 })
   })
@@ -25,10 +31,10 @@ fn solve(input: List(Int), top: Bool) -> Int {
   |> int.product
 }
 
-pub fn pt_1(input: List(Int)) {
+pub fn pt_1(input: Input) -> Output {
   solve(input, True)
 }
 
-pub fn pt_2(input: List(Int)) -> Int {
+pub fn pt_2(input: Input) -> Output {
   solve(input, False)
 }
