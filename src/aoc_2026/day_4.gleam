@@ -1,9 +1,7 @@
-import gleam/dict.{type Dict}
-import gleam/int
 import gleam/list
-import gleam/string
 
-type Colour {
+pub type Colour {
+  Any
   Red
   Orange
   Yellow
@@ -12,65 +10,79 @@ type Colour {
   Violet
 }
 
+pub type Input =
+  List(List(Colour))
+
+pub type Output =
+  Int
+
+pub fn parse(input: String) -> Input {
+  do_parse(input, [], [])
+}
+
 fn do_parse(
   input: String,
-  position: Int,
-  barcode: List(#(Int, Colour)),
-  barcodes: List(List(#(Int, Colour))),
-) -> List(List(#(Int, Colour))) {
+  barcode: List(Colour),
+  barcodes: List(List(Colour)),
+) -> Input {
   case input {
-    "r" <> input ->
-      do_parse(input, position + 1, [#(position, Red), ..barcode], barcodes)
-    "o" <> input ->
-      do_parse(input, position + 1, [#(position, Orange), ..barcode], barcodes)
-    "y" <> input ->
-      do_parse(input, position + 1, [#(position, Yellow), ..barcode], barcodes)
-    "g" <> input ->
-      do_parse(input, position + 1, [#(position, Green), ..barcode], barcodes)
-    "b" <> input ->
-      do_parse(input, position + 1, [#(position, Blue), ..barcode], barcodes)
-    "v" <> input ->
-      do_parse(input, position + 1, [#(position, Violet), ..barcode], barcodes)
-    "?" <> input -> do_parse(input, position + 1, barcode, barcodes)
-    "\n" | "" -> [barcode, ..barcodes] |> list.reverse
-    "\n" <> input -> do_parse(input, 0, [], [barcode, ..barcodes])
+    "r" <> input -> do_parse(input, [Red, ..barcode], barcodes)
+    "o" <> input -> do_parse(input, [Orange, ..barcode], barcodes)
+    "y" <> input -> do_parse(input, [Yellow, ..barcode], barcodes)
+    "g" <> input -> do_parse(input, [Green, ..barcode], barcodes)
+    "b" <> input -> do_parse(input, [Blue, ..barcode], barcodes)
+    "v" <> input -> do_parse(input, [Violet, ..barcode], barcodes)
+    "?" <> input -> do_parse(input, [Any, ..barcode], barcodes)
+    "\n" | "" -> [barcode, ..barcodes]
+    "\n" <> input -> do_parse(input, [], [barcode, ..barcodes])
     _ -> panic as "Unexpected character in input"
   }
 }
 
-fn find_min_length(
-  barcode: List(#(Int, Colour)),
-  remaining_barcode: List(#(Int, Colour)),
-  constraints: Dict(Int, Colour),
-  length: Int,
-) -> Int {
-  case remaining_barcode {
-    [] -> length
-    [#(position, colour), ..remaining_barcode] -> {
-      let position_mod = position % length
-      case dict.get(constraints, position_mod) {
-        Ok(colour_constraint) if colour == colour_constraint ->
-          find_min_length(barcode, remaining_barcode, constraints, length)
-        Ok(_) -> find_min_length(barcode, barcode, dict.new(), length + 1)
-        Error(Nil) -> {
-          let constraints = dict.insert(constraints, position_mod, colour)
-          find_min_length(barcode, remaining_barcode, constraints, length)
-        }
-      }
-    }
+fn has_shift_conflict(left: List(Colour), right: List(Colour)) -> Bool {
+  case left, right {
+    [a, ..], [b, ..] if a != Any && b != Any && a != b -> True
+    [_, ..left], [_, ..right] -> has_shift_conflict(left, right)
+    _, _ -> False
   }
 }
 
-fn solve(input: String) -> Int {
-  do_parse(input, 0, [], [])
-  |> list.map(fn(barcode) { find_min_length(barcode, barcode, dict.new(), 1) })
-  |> int.sum
+fn has_period_conflict(
+  barcode: List(Colour),
+  shifted: List(Colour),
+  length: Int,
+) -> Bool {
+  case shifted {
+    [] -> False
+    _ ->
+      has_shift_conflict(barcode, shifted)
+      || has_period_conflict(barcode, list.drop(shifted, length), length)
+  }
 }
 
-pub fn pt_1(input: String) -> Int {
-  solve(input)
+fn search_length(
+  barcode: List(Colour),
+  shifted: List(Colour),
+  length: Int,
+) -> Int {
+  case shifted {
+    [] -> length
+    [_, ..next] ->
+      case has_period_conflict(barcode, shifted, length) {
+        True -> search_length(barcode, next, length + 1)
+        False -> length
+      }
+  }
 }
 
-pub fn pt_2(input: String) -> Int {
-  string.replace(input, "\n", "") |> solve
+fn find_min_length(barcode: List(Colour)) -> Int {
+  search_length(barcode, list.drop(barcode, 1), 1)
+}
+
+pub fn pt_1(input: Input) -> Output {
+  list.fold(input, 0, fn(acc, b) { acc + find_min_length(b) })
+}
+
+pub fn pt_2(input: Input) -> Output {
+  find_min_length(list.flatten(input))
 }
