@@ -20,13 +20,13 @@ fn do_parse(
   barcodes: List(List(Colour)),
 ) -> List(List(Colour)) {
   case input {
+    "?" <> input -> do_parse(input, [Any, ..barcode], barcodes)
     "r" <> input -> do_parse(input, [Red, ..barcode], barcodes)
     "o" <> input -> do_parse(input, [Orange, ..barcode], barcodes)
     "y" <> input -> do_parse(input, [Yellow, ..barcode], barcodes)
     "g" <> input -> do_parse(input, [Green, ..barcode], barcodes)
     "b" <> input -> do_parse(input, [Blue, ..barcode], barcodes)
     "v" <> input -> do_parse(input, [Violet, ..barcode], barcodes)
-    "?" <> input -> do_parse(input, [Any, ..barcode], barcodes)
     "\n" | "" -> [barcode, ..barcodes]
     "\n" <> input -> do_parse(input, [], [barcode, ..barcodes])
     _ -> panic as "Unexpected character in input"
