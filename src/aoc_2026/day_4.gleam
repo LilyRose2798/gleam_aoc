@@ -10,13 +10,7 @@ pub type Colour {
   Violet
 }
 
-pub type Input =
-  List(List(Colour))
-
-pub type Output =
-  Int
-
-pub fn parse(input: String) -> Input {
+pub fn parse(input: String) -> List(List(Colour)) {
   do_parse(input, [], [])
 }
 
@@ -24,7 +18,7 @@ fn do_parse(
   input: String,
   barcode: List(Colour),
   barcodes: List(List(Colour)),
-) -> Input {
+) -> List(List(Colour)) {
   case input {
     "r" <> input -> do_parse(input, [Red, ..barcode], barcodes)
     "o" <> input -> do_parse(input, [Orange, ..barcode], barcodes)
@@ -79,10 +73,10 @@ fn find_min_length(barcode: List(Colour)) -> Int {
   search_length(barcode, list.drop(barcode, 1), 1)
 }
 
-pub fn pt_1(input: Input) -> Output {
-  list.fold(input, 0, fn(acc, b) { acc + find_min_length(b) })
+pub fn pt_1(barcodes: List(List(Colour))) -> Int {
+  list.fold(barcodes, 0, fn(acc, b) { acc + find_min_length(b) })
 }
 
-pub fn pt_2(input: Input) -> Output {
-  find_min_length(list.flatten(input))
+pub fn pt_2(barcodes: List(List(Colour))) -> Int {
+  find_min_length(list.flatten(barcodes))
 }
