@@ -10,7 +10,7 @@ fn char_to_int(char: String) -> Int {
 
 fn do_parse(
   input: String,
-  length: Int,
+  position: Int,
   barcode: List(#(Int, Int)),
   barcodes: List(List(#(Int, Int))),
 ) -> List(List(#(Int, Int))) {
@@ -23,11 +23,11 @@ fn do_parse(
     | "v" as colour <> input ->
       do_parse(
         input,
-        length + 1,
-        [#(length, char_to_int(colour)), ..barcode],
+        position + 1,
+        [#(position, char_to_int(colour)), ..barcode],
         barcodes,
       )
-    "?" <> input -> do_parse(input, length + 1, barcode, barcodes)
+    "?" <> input -> do_parse(input, position + 1, barcode, barcodes)
     "\n" | "" -> [barcode, ..barcodes] |> list.reverse
     "\n" <> input -> do_parse(input, 0, [], [barcode, ..barcodes])
     _ -> panic as "Unexpected character in input"
