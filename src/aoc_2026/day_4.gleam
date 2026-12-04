@@ -3,15 +3,6 @@ import gleam/int
 import gleam/list
 import gleam/string
 
-pub type Colour {
-  Red
-  Orange
-  Yellow
-  Green
-  Blue
-  Violet
-}
-
 fn char_to_int(char: String) -> Int {
   let assert [n] = string.to_utf_codepoints(char)
   string.utf_codepoint_to_int(n)
