@@ -3,30 +3,34 @@ import gleam/int
 import gleam/list
 import gleam/string
 
-fn char_to_int(char: String) -> Int {
-  let assert [n] = string.to_utf_codepoints(char)
-  string.utf_codepoint_to_int(n)
+type Colour {
+  Red
+  Orange
+  Yellow
+  Green
+  Blue
+  Violet
 }
 
 fn do_parse(
   input: String,
   position: Int,
-  barcode: List(#(Int, Int)),
-  barcodes: List(List(#(Int, Int))),
-) -> List(List(#(Int, Int))) {
+  barcode: List(#(Int, Colour)),
+  barcodes: List(List(#(Int, Colour))),
+) -> List(List(#(Int, Colour))) {
   case input {
-    "r" as colour <> input
-    | "o" as colour <> input
-    | "y" as colour <> input
-    | "g" as colour <> input
-    | "b" as colour <> input
-    | "v" as colour <> input ->
-      do_parse(
-        input,
-        position + 1,
-        [#(position, char_to_int(colour)), ..barcode],
-        barcodes,
-      )
+    "r" <> input ->
+      do_parse(input, position + 1, [#(position, Red), ..barcode], barcodes)
+    "o" <> input ->
+      do_parse(input, position + 1, [#(position, Orange), ..barcode], barcodes)
+    "y" <> input ->
+      do_parse(input, position + 1, [#(position, Yellow), ..barcode], barcodes)
+    "g" <> input ->
+      do_parse(input, position + 1, [#(position, Green), ..barcode], barcodes)
+    "b" <> input ->
+      do_parse(input, position + 1, [#(position, Blue), ..barcode], barcodes)
+    "v" <> input ->
+      do_parse(input, position + 1, [#(position, Violet), ..barcode], barcodes)
     "?" <> input -> do_parse(input, position + 1, barcode, barcodes)
     "\n" | "" -> [barcode, ..barcodes] |> list.reverse
     "\n" <> input -> do_parse(input, 0, [], [barcode, ..barcodes])
@@ -35,9 +39,9 @@ fn do_parse(
 }
 
 fn find_min_length(
-  barcode: List(#(Int, Int)),
-  remaining_barcode: List(#(Int, Int)),
-  constraints: Dict(Int, Int),
+  barcode: List(#(Int, Colour)),
+  remaining_barcode: List(#(Int, Colour)),
+  constraints: Dict(Int, Colour),
   length: Int,
 ) -> Int {
   case remaining_barcode {
