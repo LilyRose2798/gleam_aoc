@@ -63,7 +63,7 @@ fn find_min_length(
 
 fn solve(input: String) -> Int {
   do_parse(input, 0, [], [])
-  |> list.map(fn(r) { find_min_length(r, r, dict.new(), 1) })
+  |> list.map(fn(barcode) { find_min_length(barcode, barcode, dict.new(), 1) })
   |> int.sum
 }
 
