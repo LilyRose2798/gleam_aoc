@@ -32,7 +32,10 @@ pub fn fields(input: String) -> List(String) {
   fields_by(input, " ")
 }
 
-pub fn line_fields_by(input: String, by separator: String) -> List(List(String)) {
+pub fn line_fields_by(
+  input: String,
+  by separator: String,
+) -> List(List(String)) {
   lines(input) |> list.map(fields_by(_, separator))
 }
 
@@ -268,4 +271,26 @@ pub fn float_distance(a: Float, b: Float) -> Float {
 pub fn tap(x: a, with fun: fn(a) -> b) -> a {
   fun(x)
   x
+}
+
+pub fn int_digits(n: Int, base: Int) -> List(Int) {
+  int_digits_loop(int.absolute_value(n), base, [])
+}
+
+fn int_digits_loop(n: Int, base: Int, digits: List(Int)) -> List(Int) {
+  case n < base {
+    True -> [n, ..digits]
+    False -> int_digits_loop(n / base, base, [n % base, ..digits])
+  }
+}
+
+pub fn int_undigits(digits: List(Int), base: Int) -> Int {
+  int_undigits_loop(digits, base, 0)
+}
+
+fn int_undigits_loop(digits: List(Int), base: Int, n: Int) -> Int {
+  case digits {
+    [] -> n
+    [digit, ..digits] -> int_undigits_loop(digits, base, n * base + digit)
+  }
 }
