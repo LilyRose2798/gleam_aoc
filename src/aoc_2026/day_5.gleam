@@ -69,7 +69,6 @@ fn replace_digit(number: Int, from: Int, to: Int) -> Int {
 
 fn press_button(cur: Int, button: Button) -> Int {
   let new = case button {
-    Octal if cur >= 4096 -> cur
     Octal -> octal_display(cur)
     Backspace -> cur / 10
     Append(value) -> 10 * cur + value
