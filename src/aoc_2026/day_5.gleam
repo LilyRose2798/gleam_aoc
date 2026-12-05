@@ -90,7 +90,7 @@ pub fn pt_1(buttons: List(Button)) -> Int {
       })
     })
   })
-  |> set.fold(0, fn(acc, n) { acc + n })
+  |> set.fold(0, int.add)
 }
 
 fn evaluate_all(buttons: List(Button), seen: Set(Int), cur: Int) -> Set(Int) {
@@ -105,5 +105,5 @@ fn evaluate_all(buttons: List(Button), seen: Set(Int), cur: Int) -> Set(Int) {
 
 pub fn pt_2(buttons: List(Button)) -> Int {
   evaluate_all(buttons, set.from_list([0]), 0)
-  |> set.fold(0, fn(acc, n) { acc + n })
+  |> set.fold(0, int.add)
 }
