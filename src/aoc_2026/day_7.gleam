@@ -1,3 +1,4 @@
+import gleam/bit_array
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
@@ -78,7 +79,9 @@ pub fn pt_1(instructions: Dict(String, List(Instruction))) -> String {
 
 pub fn pt_2(instructions: Dict(String, List(Instruction))) -> String {
   let location = fn(name) {
-    "(location \"" <> string.replace(name, "\"", "\"\"") <> "\")"
+    let hex = name |> bit_array.from_string |> bit_array.base16_encode
+    let assert Ok(id) = int.base_parse("1" <> hex, 16)
+    "(location " <> int.to_string(id) <> ")"
   }
   let point = fn(coords: Coords) {
     "(point "
@@ -111,15 +114,14 @@ pub fn pt_2(instructions: Dict(String, List(Instruction))) -> String {
     string.join(
       [
         "(declare-datatype Point ((point (px Real) (py Real))))",
-        "(declare-fun x (String) Real)",
-        "(declare-fun y (String) Real)",
-        "(define-fun location ((name String)) Point (point (x name) (y name)))",
+        "(declare-fun x (Int) Real)",
+        "(declare-fun y (Int) Real)",
+        "(define-fun location ((id Int)) Point (point (x id) (y id)))",
         "(define-fun add ((a Point) (b Point)) Point",
         "  (point (+ (px a) (px b)) (+ (py a) (py b))))",
         string.join(assertions, "\n"),
         "(check-sat)",
-        "(eval (to_int (x \"X\")))",
-        "(eval (to_int (y \"X\")))",
+        "(eval " <> location("X") <> ")",
       ],
       "\n",
     )
@@ -131,12 +133,11 @@ pub fn pt_2(instructions: Dict(String, List(Instruction))) -> String {
     })
     as "could not create a temporary Z3 input file"
   let assert Ok(output) = result as "could not run z3"
-  let assert ["sat", x, y] =
-    output
-    |> string.trim
-    |> string.replace("(- ", "-")
-    |> string.replace(")", "")
-    |> string.split("\n")
-    |> list.map(string.trim)
-  x <> "," <> y
+  let assert ["sat", "(point " <> coords] =
+    output |> string.trim |> string.split("\n") |> list.map(string.trim)
+  coords
+  |> string.replace("(- ", "-")
+  |> string.replace(")", "")
+  |> string.replace(".0", "")
+  |> string.replace(" ", ",")
 }
