@@ -294,3 +294,14 @@ fn int_undigits_loop(digits: List(Int), base: Int, n: Int) -> Int {
     [digit, ..digits] -> int_undigits_loop(digits, base, n * base + digit)
   }
 }
+
+pub fn int_square_root(n: Int) -> Int {
+  do_int_square_root(n, n)
+}
+
+fn do_int_square_root(n: Int, x: Int) -> Int {
+  case { x + n / x } / 2 {
+    y if y >= x -> x
+    y -> do_int_square_root(n, y)
+  }
+}

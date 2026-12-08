@@ -1,3 +1,4 @@
+import aoc/utils
 import gleam/dict
 import gleam/int
 import gleam/list
@@ -23,15 +24,11 @@ pub fn parse(input: String) -> Input {
 pub fn seed_position(position: Int, seed_length: Int) -> Int {
   case position <= seed_length {
     True -> position
-    False ->
-      seed_position(source_position(position - seed_length, 1), seed_length)
-  }
-}
-
-fn source_position(offset: Int, block_size: Int) -> Int {
-  case offset <= block_size {
-    True -> 2 * block_size - offset
-    False -> source_position(offset - block_size, block_size + 1)
+    False -> {
+      let distance = position - seed_length
+      let k = { utils.int_square_root(8 * distance - 7) + 1 } / 2
+      seed_position(k + k * { k + 1 } / 2 - distance, seed_length)
+    }
   }
 }
 
