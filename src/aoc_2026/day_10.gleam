@@ -1,4 +1,3 @@
-import gleam/bit_array
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
@@ -14,11 +13,11 @@ pub type SubRegion {
 }
 
 pub fn parse(input: String) -> List(List(SubRegion)) {
-  input |> bit_array.from_string |> do_parse(0, 0, [], [], [], [])
+  input |> do_parse(0, 0, [], [], [], [])
 }
 
 fn do_parse(
-  input: BitArray,
+  input: String,
   x: Int,
   y: Int,
   robots: List(Point),
@@ -27,27 +26,26 @@ fn do_parse(
   regions: List(List(SubRegion)),
 ) -> List(List(SubRegion)) {
   case input {
-    <<"\r\n">> | <<"\n">> | <<>> -> {
+    "\r\n" | "\n" | "" -> {
       let regions = [split_region(x, robots, shelters, paths), ..regions]
       list.reverse(regions)
     }
-    <<"\r\n\r\n", input:bits>> | <<"\n\n", input:bits>> -> {
+    "\r\n\r\n" <> input | "\n\n" <> input -> {
       let regions = [split_region(x, robots, shelters, paths), ..regions]
       do_parse(input, 0, 0, [], [], [], regions)
     }
-    <<"\r\n", input:bits>> | <<"\n", input:bits>> ->
+    "\r\n" <> input | "\n" <> input ->
       do_parse(input, 0, y + 1, robots, shelters, paths, regions)
-    <<"#", input:bits>> ->
-      do_parse(input, x + 1, y, robots, shelters, paths, regions)
-    <<".", input:bits>> -> {
+    "#" <> input -> do_parse(input, x + 1, y, robots, shelters, paths, regions)
+    "." <> input -> {
       let p = Point(x:, y:)
       do_parse(input, x + 1, y, robots, shelters, [p, ..paths], regions)
     }
-    <<"@", input:bits>> -> {
+    "@" <> input -> {
       let p = Point(x:, y:)
       do_parse(input, x + 1, y, [p, ..robots], shelters, [p, ..paths], regions)
     }
-    <<"S", input:bits>> -> {
+    "S" <> input -> {
       let p = Point(x:, y:)
       do_parse(input, x + 1, y, robots, [p, ..shelters], [p, ..paths], regions)
     }
